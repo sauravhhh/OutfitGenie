@@ -81,14 +81,11 @@
 
   /* ---------- hero ---------- */
   .hero{padding:28px 0 6px}
-  .hero-grid{display:grid;gap:22px;align-items:center}
-  @media(min-width:860px){ .hero-grid{grid-template-columns:1.05fr .95fr} }
+  .hero-grid{display:block}
   .hero h1{font-size:clamp(1.9rem,6.5vw,2.9rem);font-weight:800;letter-spacing:-.02em}
   .hero h1 span{color:var(--accent)}
   .hero-sub{color:var(--muted);font-size:1.02rem;margin:14px 0 22px;max-width:480px}
   .hero-cta{display:flex;flex-wrap:wrap;gap:10px}
-  .hero-img{border-radius:16px;overflow:hidden;border:1px solid var(--line)}
-  .hero-img img{width:100%;height:100%;object-fit:cover;aspect-ratio:4/3}
 
   /* ---------- picker ---------- */
   .pick-label{font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:8px}
@@ -115,7 +112,13 @@
   .gender-seg button svg{width:20px;height:20px}
   .gender-seg button.sel{background:var(--ink);color:#fff}
   .dress-img{border-radius:12px;overflow:hidden;border:1px solid var(--line);margin-bottom:14px}
-  .dress-img img{width:100%;aspect-ratio:4/5;object-fit:cover}
+  .dress-img img{width:100%;aspect-ratio:4/5;object-fit:cover;cursor:pointer}
+  .namelink{color:var(--accent);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+  .lightbox{position:fixed;inset:0;background:rgba(0,0,0,.88);display:flex;align-items:center;justify-content:center;z-index:100;padding:18px}
+  .lightbox.hidden{display:none}
+  .lightbox-inner{max-width:460px;width:100%;text-align:center}
+  .lightbox-inner img{width:100%;border-radius:14px}
+  .lightbox-inner p{color:#fff;margin:12px 0;font-weight:600}
 
   /* ---------- result ---------- */
   .result-head{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:14px}
@@ -184,9 +187,6 @@
           <button class="btn btn-ghost" onclick="surpriseMe()">Surprise me</button>
         </div>
         <p class="small muted" style="margin-top:13px" id="heroSaved"></p>
-      </div>
-      <div class="hero-img">
-        <img src="hero.jpg" alt="A neatly arranged outfit flat lay — white linen shirt, beige chinos, white sneakers, watch and sunglasses">
       </div>
     </div>
   </div>
@@ -375,15 +375,15 @@ const OUTFITS = [
   { id:'f-body1', g:'F', img:'dress-bodycon.jpg', occ:'Party', w:['Warm','Hot'], s:['Chic','Classic'], top:'Black bodycon dress', bottom:'', shoes:'Black stiletto heels', outer:'', acc:'Silver clutch · drop earrings', colors:[['Black','#1A1A1A'],['Silver','#C0C0C0'],['Red','#A63A3A']], harmony:'Black bodycon with silver — the silhouette is the statement.', why:'A bodycon hugs your shape and does all the talking. Keep accessories minimal and let the fit shine.' },
   { id:'f-body2', g:'F', img:'dress-burgundy.jpg', occ:'Date', w:['Warm','Cool'], s:['Chic'], top:'Burgundy bodycon dress', bottom:'', shoes:'Nude heels', outer:'', acc:'Gold clutch · delicate necklace', colors:[['Burgundy','#6D1F2C'],['Nude','#D9B99B'],['Gold','#C9A227']], harmony:'Burgundy + nude + gold — warm, rich evening tones.', why:'Burgundy is softer than black but just as striking on a date. Nude heels keep the legs looking long.' },
   { id:'f-aline1', g:'F', img:'dress-aline.jpg', occ:'Date', w:['Cool','Warm'], s:['Classic','Minimal'], top:'Navy A-line dress', bottom:'', shoes:'Nude ballet flats', outer:'', acc:'Small crossbody · pearl earrings', colors:[['Navy','#1F2A44'],['Nude','#D9B99B'],['White','#FFFFFF']], harmony:'Navy + nude — a calm, classic pairing.', why:'The A-line flare is flattering on everyone and easy to move in. Nude flats keep it soft and daytime-ready.' },
-  { id:'f-midi1', g:'F', occ:'Casual', w:['Warm','Cool'], s:['Minimal','Classic'], top:'White midi dress', bottom:'', shoes:'Tan sandals', outer:'', acc:'Straw tote · sunglasses', colors:[['White','#FFFFFF'],['Tan','#B08968'],['Sage','#A8B5A0']], harmony:'White + tan + sage — light, fresh daytime neutrals.', why:'A white midi is the easiest warm-day outfit there is: one piece, done. Tan sandals warm it up.' },
+  { id:'f-midi1', g:'F', img:'dress-white-midi.jpg', occ:'Casual', w:['Warm','Cool'], s:['Minimal','Classic'], top:'White midi dress', bottom:'', shoes:'Tan sandals', outer:'', acc:'Straw tote · sunglasses', colors:[['White','#FFFFFF'],['Tan','#B08968'],['Sage','#A8B5A0']], harmony:'White + tan + sage — light, fresh daytime neutrals.', why:'A white midi is the easiest warm-day outfit there is: one piece, done. Tan sandals warm it up.' },
   { id:'f-maxi1', g:'F', img:'dress-maxi.jpg', occ:'Casual', w:['Hot','Warm'], s:['Boho','Chic'], top:'Floral maxi dress', bottom:'', shoes:'Flat sandals', outer:'', acc:'Straw hat · beaded bracelet', colors:[['Blush','#E8B4B8'],['Sage','#A8B5A0'],['Cream','#F2EBDD']], harmony:'Soft florals on cream — the print is the colour.', why:'A maxi flows beautifully in the heat and needs almost nothing else. Let the print do the work.' },
   { id:'f-wrap1', g:'F', img:'dress-wrap.jpg', occ:'Work', w:['Warm','Cool'], s:['Chic','Classic'], top:'Teal wrap dress', bottom:'', shoes:'Nude block heels', outer:'', acc:'Structured tote · gold studs', colors:[['Teal','#0F766E'],['Nude','#D9B99B'],['White','#FFFFFF']], harmony:'Teal + nude — one rich colour, one calm neutral.', why:'A wrap dress is the workhorse of workwear: flattering, professional, and comfortable all day.' },
-  { id:'f-shirt1', g:'F', occ:'Work', w:['Cool','Warm'], s:['Classic','Minimal'], top:'Striped shirt dress', bottom:'', shoes:'White loafers', outer:'', acc:'Leather tote · minimal watch', colors:[['White','#FFFFFF'],['Navy','#1F2A44'],['Tan','#B08968']], harmony:'Navy stripes on white with tan — crisp and office-ready.', why:'A shirt dress reads polished without a blazer. The stripes add structure, the loafers keep it comfortable.' },
-  { id:'f-sun1', g:'F', occ:'Casual', w:['Hot'], s:['Boho','Minimal'], top:'Yellow sundress', bottom:'', shoes:'White sandals', outer:'', acc:'Straw bag · sunglasses', colors:[['Yellow','#E8C547'],['White','#FFFFFF'],['Tan','#B08968']], harmony:'Sunny yellow + white — a bright, happy daytime pair.', why:'A sundress is made for hot days: light, airy, and cheerful. White sandals keep it fresh.' },
+  { id:'f-shirt1', g:'F', img:'dress-striped-shirt.jpg', occ:'Work', w:['Cool','Warm'], s:['Classic','Minimal'], top:'Striped shirt dress', bottom:'', shoes:'White loafers', outer:'', acc:'Leather tote · minimal watch', colors:[['White','#FFFFFF'],['Navy','#1F2A44'],['Tan','#B08968']], harmony:'Navy stripes on white with tan — crisp and office-ready.', why:'A shirt dress reads polished without a blazer. The stripes add structure, the loafers keep it comfortable.' },
+  { id:'f-sun1', g:'F', img:'dress-yellow-sundress.jpg', occ:'Casual', w:['Hot'], s:['Boho','Minimal'], top:'Yellow sundress', bottom:'', shoes:'White sandals', outer:'', acc:'Straw bag · sunglasses', colors:[['Yellow','#E8C547'],['White','#FFFFFF'],['Tan','#B08968']], harmony:'Sunny yellow + white — a bright, happy daytime pair.', why:'A sundress is made for hot days: light, airy, and cheerful. White sandals keep it fresh.' },
   { id:'f-jump1', g:'F', occ:'Party', w:['Cool','Warm'], s:['Chic','Minimal'], top:'Black wide-leg jumpsuit', bottom:'', shoes:'Gold heels', outer:'', acc:'Gold clutch · statement earrings', colors:[['Black','#1A1A1A'],['Gold','#C9A227'],['White','#FFFFFF']], harmony:'Black + gold — the party pairing that never misses.', why:'A jumpsuit is a dress with confidence: one piece, no fuss, and the wide leg moves beautifully.' },
   { id:'f-leh1', g:'F', occ:'Festive', w:['Warm','Cool'], s:['Classic','Boho'], top:'Embroidered lehenga', bottom:'', shoes:'Gold juttis', outer:'', acc:'Jhumkas · bangles · potli bag', colors:[['Maroon','#6D1F2C'],['Gold','#C9A227'],['Cream','#F2EBDD']], harmony:'Maroon + gold + cream — the festive trio.', why:'A lehenga is made for celebrations. The embroidery is the jewellery — keep the rest simple.' },
   { id:'f-saree1', g:'F', occ:'Formal', w:['Warm','Cool'], s:['Classic','Chic'], top:'Silk saree', bottom:'', shoes:'Gold heels', outer:'', acc:'Gold jewellery · clutch', colors:[['Emerald','#0E5E4A'],['Gold','#C9A227'],['Cream','#F2EBDD']], harmony:'Deep emerald silk with gold — rich and timeless.', why:'A silk saree is the most elegant formal choice there is. Let the drape and the gold do the talking.' },
-  { id:'f-skater1', g:'F', occ:'Casual', w:['Warm'], s:['Minimal','Classic'], top:'Pastel skater dress', bottom:'', shoes:'White sneakers', outer:'', acc:'Small backpack · sunglasses', colors:[['Blush','#E8B4B8'],['White','#FFFFFF'],['Sage','#A8B5A0']], harmony:'Pastel blush + white — soft and fresh.', why:'A skater dress with sneakers is playful and comfortable — the flared skirt moves with you.' },
+  { id:'f-skater1', g:'F', img:'dress-pastel-skater.jpg', occ:'Casual', w:['Warm'], s:['Minimal','Classic'], top:'Pastel skater dress', bottom:'', shoes:'White sneakers', outer:'', acc:'Small backpack · sunglasses', colors:[['Blush','#E8B4B8'],['White','#FFFFFF'],['Sage','#A8B5A0']], harmony:'Pastel blush + white — soft and fresh.', why:'A skater dress with sneakers is playful and comfortable — the flared skirt moves with you.' },
   { id:'m-tux1', g:'M', occ:'Formal', w:['Cool','Cold'], s:['Classic'], top:'Black tuxedo', bottom:'Black tuxedo trousers', shoes:'Black patent shoes', outer:'Black tuxedo jacket', acc:'Black bow tie · white pocket square · watch', colors:[['Black','#1A1A1A'],['White','#FFFFFF'],['Silver','#C0C0C0']], harmony:'Black and white, at its most formal.', why:'A tuxedo is the highest level of formal. Satin lapels, bow tie, patent shoes — nothing else needed.' },
   { id:'m-kurta1', g:'M', occ:'Festive', w:['Warm','Hot'], s:['Classic'], top:'White kurta-pyjama', bottom:'', shoes:'Tan mojaris', outer:'Nehru jacket', acc:'Watch', colors:[['White','#FFFFFF'],['Gold','#C9A227'],['Tan','#B08968']], harmony:'White + gold + tan — clean festive neutrals.', why:'A white kurta with a Nehru jacket is festive and breathable. The jacket adds the occasion.' },
   { id:'m-denim1', g:'M', occ:'Casual', w:['Cool'], s:['Street','Classic'], top:'Denim jacket', bottom:'Black jeans', shoes:'White sneakers', outer:'', acc:'Black cap · watch', colors:[['Denim','#4A6FA5'],['Black','#1A1A1A'],['White','#FFFFFF']], harmony:'Denim + black — the double-denim rule: keep the washes different.', why:'Denim on denim works when the washes contrast. Black jeans keep it grounded, white sneakers keep it fresh.' },
@@ -553,6 +553,8 @@ function poolFor(occ, weather, style){
   if(byStyle.length){ pool = byStyle; } else { relaxed.push('style'); }
   return { pool, relaxed };
 }
+function openLightbox(src, cap){ $('lightboxImg').src = src; $('lightboxImg').alt = cap; $('lightboxCap').textContent = cap; $('lightbox').classList.remove('hidden'); }
+function closeLightbox(){ $('lightbox').classList.add('hidden'); }
 function showOutfit(o, relaxed){
   currentOutfit = o;
   $('resultSec').classList.remove('hidden');
@@ -574,6 +576,11 @@ function showOutfit(o, relaxed){
   $('resultItems').innerHTML = rows.map(([lbl, ic, val, note]) =>
     '<div class="item-row"><div class="ic-wrap">' + IC[ic] + '</div><div><span class="lbl">' + lbl + '</span><b>' + esc(val) + '</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div></div>'
   ).join('');
+  if(o.img){
+    $('dressImg').onclick = () => openLightbox(o.img, o.top);
+    const topB = document.querySelector('#resultItems .item-row b');
+    if(topB){ topB.classList.add('namelink'); topB.title = 'Tap to view large'; topB.onclick = () => openLightbox(o.img, o.top); }
+  }
   $('resultSwatches').innerHTML = o.colors.map(([n,h]) =>
     '<div class="swatch"><i style="background:' + h + '"></i>' + esc(n) + '<code>' + h + '</code></div>'
   ).join('');
@@ -676,5 +683,13 @@ if('serviceWorker' in navigator){
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }
 </script>
+  <!-- ============ LIGHTBOX (tap a dress name to see its photo large) ============ -->
+  <div class="lightbox hidden" id="lightbox" onclick="closeLightbox()">
+    <div class="lightbox-inner" onclick="event.stopPropagation()">
+      <img id="lightboxImg" src="" alt="">
+      <p id="lightboxCap"></p>
+      <button class="btn btn-soft" onclick="closeLightbox()">Close</button>
+    </div>
+  </div>
 </body>
 </html>

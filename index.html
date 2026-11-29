@@ -178,7 +178,7 @@
       <div>
         <span class="chip">Free · No login · Private</span>
         <h1 style="margin-top:14px">Can't decide <span>what to wear?</span></h1>
-        <p class="hero-sub">Pick the occasion, the weather and your style. Outfit Genie builds a complete outfit — top to shoes — with colours that actually match.</p>
+        <p class="hero-sub">Pick the occasion, the weather and your style. Outfit Genie builds a complete outfit — top to shoes — with colours that match and the right perfume to finish it.</p>
         <div class="hero-cta">
           <button class="btn btn-primary" onclick="scrollToPicker()">Build my outfit</button>
           <button class="btn btn-ghost" onclick="surpriseMe()">Surprise me</button>
@@ -262,7 +262,8 @@
         <b style="color:var(--ink)">Neutrals first:</b> black, white, navy, grey and beige go with everything — build on them.<br>
         <b style="color:var(--ink)">One bold piece:</b> one strong colour per outfit is enough; let the rest stay calm.<br>
         <b style="color:var(--ink)">Match your metals:</b> gold with warm tones, silver with cool tones.<br>
-        <b style="color:var(--ink)">Shoes + belt:</b> keeping them in the same family ties the whole look together.
+        <b style="color:var(--ink)">Shoes + belt:</b> keeping them in the same family ties the whole look together.<br>
+        <b style="color:var(--ink)">Perfume:</b> 2–3 sprays on pulse points (wrists, neck) — never rub your wrists together, it breaks the scent.
       </p>
     </div>
   </div>
@@ -303,6 +304,8 @@ const IC = {
   pants: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3h10l1 18h-4l-2-11-2 11H6L7 3z"/></svg>',
   bag: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 12a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8L5 8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
   bookmark: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4V3z"/></svg>',
+  flame: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/></svg>',
+  spray: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 2h4"/><path d="M12 2v2"/><rect x="9" y="4" width="6" height="2" rx="0.5"/><path d="M8 6h8l1 3v10a2 2 0 0 1-2 2h-6a2 2 0 0 1-2-2V9l1-3z"/></svg>',
   trash: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M6 7l1 13a1.5 1.5 0 0 0 1.5 1.5h7A1.5 1.5 0 0 0 17 20l1-13"/></svg>',
 };
 
@@ -332,6 +335,7 @@ const STYLES = [
   { id:'Chic', icon:'gem', sub:'Polished' },
   { id:'Sporty', icon:'bolt', sub:'Athletic' },
   { id:'Vintage', icon:'clock', sub:'Retro charm' },
+  { id:'Bold', icon:'flame', sub:'Daring & hot', g:'F' },
 ];
 
 /* ================= outfit library ================= */
@@ -383,7 +387,57 @@ const OUTFITS = [
   { id:'m-tux1', g:'M', occ:'Formal', w:['Cool','Cold'], s:['Classic'], top:'Black tuxedo', bottom:'Black tuxedo trousers', shoes:'Black patent shoes', outer:'Black tuxedo jacket', acc:'Black bow tie · white pocket square · watch', colors:[['Black','#1A1A1A'],['White','#FFFFFF'],['Silver','#C0C0C0']], harmony:'Black and white, at its most formal.', why:'A tuxedo is the highest level of formal. Satin lapels, bow tie, patent shoes — nothing else needed.' },
   { id:'m-kurta1', g:'M', occ:'Festive', w:['Warm','Hot'], s:['Classic'], top:'White kurta-pyjama', bottom:'', shoes:'Tan mojaris', outer:'Nehru jacket', acc:'Watch', colors:[['White','#FFFFFF'],['Gold','#C9A227'],['Tan','#B08968']], harmony:'White + gold + tan — clean festive neutrals.', why:'A white kurta with a Nehru jacket is festive and breathable. The jacket adds the occasion.' },
   { id:'m-denim1', g:'M', occ:'Casual', w:['Cool'], s:['Street','Classic'], top:'Denim jacket', bottom:'Black jeans', shoes:'White sneakers', outer:'', acc:'Black cap · watch', colors:[['Denim','#4A6FA5'],['Black','#1A1A1A'],['White','#FFFFFF']], harmony:'Denim + black — the double-denim rule: keep the washes different.', why:'Denim on denim works when the washes contrast. Black jeans keep it grounded, white sneakers keep it fresh.' },
+  { id:'b-body1', g:'F', img:'dress-bodycon.jpg', occ:'Party', w:['Hot','Warm'], s:['Bold'], top:'Black bodycon mini dress', bottom:'', shoes:'Black stiletto heels', outer:'', acc:'Silver clutch · drop earrings', colors:[['Black','#1A1A1A'],['Silver','#C0C0C0'],['Red','#A63A3A']], harmony:'Black bodycon with silver — the silhouette is the statement.', why:'A mini bodycon is pure confidence. Keep the accessories minimal and let the fit do the talking.' },
+  { id:'b-off1', g:'F', occ:'Casual', w:['Hot','Warm'], s:['Bold'], top:'Off-shoulder crop top', bottom:'High-waist denim shorts', shoes:'White sandals', outer:'', acc:'Sunglasses · delicate necklace', colors:[['White','#FFFFFF'],['Denim','#4A6FA5'],['Tan','#B08968']], harmony:'White + denim + tan — fresh and flirty.', why:'Off-shoulder and high-waist shorts show just enough skin while staying easy and daytime-ready.' },
+  { id:'b-slip1', g:'F', img:'dress-bodycon.jpg', occ:'Party', w:['Warm'], s:['Bold'], top:'Red satin slip dress', bottom:'', shoes:'Strappy heels', outer:'', acc:'Gold clutch · statement earrings', colors:[['Red','#A63A3A'],['Gold','#C9A227'],['Black','#1A1A1A']], harmony:'Red satin + gold — the boldest party pairing.', why:'A red slip dress is impossible to ignore. Satin skims the body and gold warms it up.' },
+  { id:'b-back1', g:'F', img:'dress-aline.jpg', occ:'Date', w:['Warm','Cool'], s:['Bold'], top:'Backless midi dress', bottom:'', shoes:'Nude heels', outer:'', acc:'Gold clutch · delicate bracelet', colors:[['Black','#1A1A1A'],['Nude','#D9B99B'],['Gold','#C9A227']], harmony:'Black + nude + gold — the back is the surprise.', why:'A backless dress is daring from behind and elegant from the front — the perfect date-night balance.' },
+  { id:'b-crop1', g:'F', occ:'Date', w:['Hot','Warm'], s:['Bold'], top:'White crop top', bottom:'Black mini skirt', shoes:'Black heels', outer:'', acc:'Gold hoops · small clutch', colors:[['White','#FFFFFF'],['Black','#1A1A1A'],['Gold','#C9A227']], harmony:'White + black + gold — crisp, bold contrast.', why:'A crop top and mini skirt is playful and confident. Keep the colours clean so the silhouette shines.' },
+  { id:'b-plunge1', g:'F', img:'dress-bodycon.jpg', occ:'Party', w:['Cool','Warm'], s:['Bold'], top:'Plunging neckline dress', bottom:'', shoes:'Metallic heels', outer:'', acc:'Statement earrings · clutch', colors:[['Emerald','#0E5E4A'],['Gold','#C9A227'],['Black','#1A1A1A']], harmony:'Emerald + gold — rich and daring.', why:'A plunging neckline is a statement. Keep the rest simple — the dress is doing all the work.' },
+  { id:'b-slit1', g:'F', img:'dress-maxi.jpg', occ:'Formal', w:['Warm','Cool'], s:['Bold'], top:'High-slit gown', bottom:'', shoes:'Gold heels', outer:'', acc:'Gold clutch · drop earrings', colors:[['Burgundy','#6D1F2C'],['Gold','#C9A227'],['Black','#1A1A1A']], harmony:'Burgundy + gold — dramatic and formal.', why:'A high slit adds drama to a formal gown. It is bold, but the long length keeps it elegant.' },
+  { id:'b-halter1', g:'F', img:'dress-bodycon.jpg', occ:'Date', w:['Warm'], s:['Bold'], top:'Halter neck bodycon dress', bottom:'', shoes:'Strappy heels', outer:'', acc:'Clutch · gold jewellery', colors:[['Blush','#E8B4B8'],['Gold','#C9A227'],['White','#FFFFFF']], harmony:'Blush + gold — soft colour, bold cut.', why:'A halter neckline shows off shoulders and back. Blush keeps it soft; the cut keeps it hot.' },
+  { id:'b-coord1', g:'F', occ:'Casual', w:['Warm','Hot'], s:['Bold'], top:'Crop top + matching mini skirt co-ord', bottom:'', shoes:'White sneakers', outer:'', acc:'Small backpack · sunglasses', colors:[['Sage','#A8B5A0'],['White','#FFFFFF'],['Tan','#B08968']], harmony:'Matching co-ord — one colour, one statement.', why:'A matching co-ord looks put-together with zero effort. The crop keeps it flirty, the sneakers keep it casual.' },
 ];
+
+/* ================= perfumes (researched from 2025-26 fragrance guides: best-for + notes verified) ================= */
+const PERFUMES = {
+  M: {
+    Casual: { name:'Giorgio Armani Acqua di Giò Profondo', notes:'Sea notes · rosemary · mineral amber', why:'Fresh and aquatic — made for warm, easy days.' },
+    Work: { name:'Bleu de Chanel', notes:'Citrus · ginger · sandalwood', why:'Polished and professional — the boardroom standard.' },
+    Party: { name:'Versace Eros', notes:'Mint · green apple · vanilla', why:'Fresh and sweet — built for evenings out.' },
+    Date: { name:'Armani Stronger With You Intensely', notes:'Toffee · cinnamon · vanilla', why:'Warm and sweet — the date-night favourite.' },
+    Formal: { name:'Creed Aventus', notes:'Pineapple · birch · musk', why:'Smoky pineapple and quiet luxury — made for big occasions.' },
+    Active: { name:'Nautica Voyage', notes:'Apple · lotus · cedarwood', why:'Clean and fresh — light enough for an active day.' },
+    Travel: { name:'Dior Sauvage', notes:'Bergamot · Sichuan pepper · ambroxan', why:'The ultimate all-rounder — works everywhere, all year.' },
+    Festive: { name:'Dior Homme Intense', notes:'Iris · lavender · cedar', why:'Elegant and warm — made for dressed-up evenings.' },
+  },
+  F: {
+    Casual: { name:'Marc Jacobs Daisy', notes:'Strawberry · violet · jasmine', why:'Light and floral — easy and cheerful for the day.' },
+    Work: { name:"Dior J'adore", notes:'Ylang-ylang · Damascus rose · jasmine', why:'Elegant and radiant — from a morning meeting to an evening out.' },
+    Party: { name:'Carolina Herrera Good Girl', notes:'Almond · coffee · tonka · cocoa', why:'Sweet, dark and confident — made for nights out.' },
+    Date: { name:'Lancôme La Vie Est Belle', notes:'Black currant · pear · iris · praline · vanilla', why:'Sweet and joyful — the romantic pick.' },
+    Formal: { name:'Chanel Coco Mademoiselle', notes:'Orange · rose · patchouli', why:'Timeless and elegant — matches formalwear beautifully.' },
+    Active: { name:'Dolce & Gabbana Light Blue', notes:'Sicilian lemon · apple · cedarwood', why:'Crisp and citrusy — light enough for an active day.' },
+    Travel: { name:"Dior J'adore", notes:'Ylang-ylang · Damascus rose · jasmine', why:'One bottle that works from the flight to dinner — radiant and versatile.' },
+    Festive: { name:'Armani Sì', notes:'Black currant · freesia · rose · vanilla', why:'Warm vanilla and rose — radiant for celebrations.' },
+  },
+  Bold: {
+    Party: { name:'Tom Ford Black Orchid', notes:'Black orchid · dark chocolate · patchouli', why:'Dark and rich — made to be noticed.' },
+    Date: { name:'Yves Saint Laurent Black Opium', notes:'Coffee · vanilla · white florals', why:'Bold and addictive — the scent for nights you want to be remembered.' },
+    Casual: { name:'Viktor & Rolf Flowerbomb', notes:'Jasmine · orchid · patchouli', why:'Sweet and explosive — a scent that makes an entrance.' },
+    Formal: { name:'Tom Ford Black Orchid', notes:'Black orchid · dark chocolate · patchouli', why:'Dark and rich — drama that matches a bold gown.' },
+    Festive: { name:'Yves Saint Laurent Black Opium', notes:'Coffee · vanilla · white florals', why:'Warm, sweet and bold — made for festive nights.' },
+    Travel: { name:'Yves Saint Laurent Black Opium', notes:'Coffee · vanilla · white florals', why:'Bold and addictive — unforgettable, even on the road.' },
+    Work: { name:'Yves Saint Laurent Libre', notes:'Lavender · orange blossom · vanilla', why:'Bold but polished — confidence without shouting.' },
+    Active: { name:'Yves Saint Laurent Black Opium', notes:'Coffee · vanilla · white florals', why:'Bold and addictive — unforgettable.' },
+  },
+};
+function pickPerfume(gender, occ, style){
+  if(gender==='Female' && style==='Bold'){
+    return PERFUMES.Bold[occ] || PERFUMES.Bold.Party;
+  }
+  const g = gender==='Female' ? 'F' : 'M';
+  return (PERFUMES[g] && PERFUMES[g][occ]) || PERFUMES[g].Casual;
+}
 
 /* ================= state ================= */
 const KEY = 'outfitgenie-v1';
@@ -417,7 +471,7 @@ function renderPicker(){
   };
   grid('occGrid', OCCASIONS, 'occ');
   grid('weatherGrid', WEATHERS, 'weather');
-  grid('styleGrid', STYLES, 'style');
+  grid('styleGrid', STYLES.filter(s => !s.g || s.g===sel.gender[0]), 'style');
   $('pickedOcc').textContent = sel.occ ? '· ' + sel.occ : '';
   $('pickedWeather').textContent = sel.weather ? '· ' + sel.weather : '';
   $('pickedStyle').textContent = sel.style ? '· ' + sel.style : '';
@@ -428,7 +482,9 @@ function pick(key, id){
 }
 function pickGender(g){
   sel.gender = g;
+  if(g==='Male' && sel.style==='Bold') sel.style = null;
   document.querySelectorAll('#genderSeg button').forEach(b => b.classList.toggle('sel', b.dataset.gender===g));
+  renderPicker();
   if(currentOutfit && sel.occ && sel.weather && sel.style){
     const { pool, relaxed } = poolFor(sel.occ, sel.weather, sel.style);
     currentPool = pool;
@@ -461,6 +517,8 @@ function showOutfit(o, relaxed){
     ['Outerwear', 'jacket', o.outer || 'None needed', o.outer ? '' : 'This look works without a layer.'],
     ['Accessories', 'bag', o.acc, ''],
   ];
+  const perf = pickPerfume(sel.gender, o.occ, sel.style || o.s[0]);
+  rows.push(['Perfume', 'spray', perf.name, perf.notes + ' — ' + perf.why]);
   $('resultItems').innerHTML = rows.map(([lbl, ic, val, note]) =>
     '<div class="item-row"><div class="ic-wrap">' + IC[ic] + '</div><div><span class="lbl">' + lbl + '</span><b>' + esc(val) + '</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div></div>'
   ).join('');
@@ -518,6 +576,7 @@ function saveLook(){
     top: currentOutfit.top, bottom: currentOutfit.bottom, shoes: currentOutfit.shoes,
     outer: currentOutfit.outer, acc: currentOutfit.acc,
     colors: currentOutfit.colors, why: currentOutfit.why,
+    perfume: pickPerfume(sel.gender, currentOutfit.occ, sel.style || currentOutfit.s[0]),
     savedAt: Date.now()
   });
   saveState();
@@ -548,6 +607,7 @@ function renderSaved(){
     '<li><b>Shoes</b><span>' + esc(s.shoes) + '</span></li>' +
     (s.outer ? '<li><b>Outer</b><span>' + esc(s.outer) + '</span></li>' : '') +
     '<li><b>Extras</b><span>' + esc(s.acc) + '</span></li>' +
+    (s.perfume ? '<li><b>Perfume</b><span>' + esc(s.perfume.name) + '</span></li>' : '') +
     '</ul>' +
     '<div class="mini-sw">' + s.colors.map(([n,h]) => '<i style="background:' + h + '" title="' + esc(n) + ' ' + h + '"></i>').join('') + '</div>' +
     '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-danger btn-sm" onclick="removeLook(' + i + ')">Remove</button></div>' +

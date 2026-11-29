@@ -1,4 +1,4 @@
-const CACHE = 'outfitgenie-v2';
+const CACHE = 'outfitgenie-v3';
 const ASSETS = ['./', './index.html', './manifest.json', './hero.jpg', './dress-bodycon.jpg', './dress-aline.jpg', './dress-maxi.jpg', './dress-wrap.jpg', './icon-192.png', './icon-512.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));

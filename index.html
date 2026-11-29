@@ -440,6 +440,47 @@ const PERFUMES = {
     Active: { name:'Yves Saint Laurent Black Opium', notes:'Coffee · vanilla · white florals', why:'Bold and addictive — unforgettable.' },
   },
 };
+/* ================= Indian perfumes (researched 2026-11-29: Robb Report India + Medium — Indian houses, Indian notes: sandalwood, jasmine, vetiver, oud, saffron, mitti) ================= */
+const INDIAN_PERFUMES = {
+  M: {
+    Casual: { name:'Ajmal Aristocrat', notes:'Citrus · fruity · woody · musk', why:'Fresh and easy — from Ajmal, the house that began in Hojai, Assam.' },
+    Work: { name:'NEESH Haute Vetiver', notes:'Cardamom · vetiver · sandalwood', why:'Woody and earthy — sharp and calm for the office.' },
+    Party: { name:'NASO Profumi Tabac', notes:'Tobacco leaf · amber · vanilla', why:'Warm and rich — made to be noticed.' },
+    Date: { name:'Boond Audh', notes:'Agarwood oud · warm woods', why:'Deep oud, warm and close — the romantic pick.' },
+    Formal: { name:'NEESH Haute Vetiver', notes:'Cardamom · vetiver · sandalwood', why:'Earthy vetiver and sandalwood — quiet, expensive, formal.' },
+    Active: { name:'Bombay Perfumery Seven Islands', notes:'Marine · fruity · fresh', why:'Fresh and marine — a nod to Mumbai’s seven islands.' },
+    Travel: { name:'ISAK First Rain', notes:'Mitti · monsoon rain · vetiver', why:'The smell of the first monsoon rain — made for journeys.' },
+    Festive: { name:'Ajmal Wisal Dhahab', notes:'Floral · fruity · golden musk', why:'Golden and warm — made for celebrations.' },
+  },
+  F: {
+    Casual: { name:'Bombay Perfumery Chai Musk', notes:'Green tea · roasted nut · sandalwood', why:'Warm chai and sandalwood — comfort in a bottle.' },
+    Work: { name:'DE WOUD Enchantress', notes:'Mandarin · jasmine · vanilla · cedar', why:'Floral and calm — polished without trying too hard.' },
+    Party: { name:'DE WOUD Witch’s Mix', notes:'Saffron · amber · jasmine', why:'Saffron and amber — dark, rich, made for nights out.' },
+    Date: { name:'Boond Motiya', notes:'Jasmine · white florals', why:'Soft jasmine — romantic and close.' },
+    Formal: { name:'BEAUTIFUL INDIA Divine', notes:'Jasmine sambac · sandalwood · grapefruit', why:'Jasmine and sandalwood — elegant and unmistakably Indian.' },
+    Active: { name:'Bombay Perfumery Seven Islands', notes:'Marine · fruity · fresh', why:'Fresh and marine — light enough for an active day.' },
+    Travel: { name:'ISAK First Rain', notes:'Mitti · monsoon rain · vetiver', why:'The smell of the first monsoon rain — made for journeys.' },
+    Festive: { name:'Forest Essentials Mysore Sandalwood', notes:'Sandalwood · warm woods', why:'Pure Mysore sandalwood — traditional and festive.' },
+  },
+  Bold: {
+    Party: { name:'NASO Profumi Tabac', notes:'Tobacco leaf · amber · vanilla', why:'Warm, rich, indulgent — drama in a bottle.' },
+    Date: { name:'Boond Audh', notes:'Agarwood oud · warm woods', why:'Deep oud — bold and unforgettable.' },
+    Casual: { name:'DE WOUD Witch’s Mix', notes:'Saffron · amber · jasmine', why:'Saffron and amber — bold from the first spray.' },
+    Formal: { name:'NASO Profumi Tabac', notes:'Tobacco leaf · amber · vanilla', why:'Warm and rich — drama that matches a bold gown.' },
+    Festive: { name:'Boond Audh', notes:'Agarwood oud · warm woods', why:'Deep oud — bold and festive.' },
+    Travel: { name:'Boond Audh', notes:'Agarwood oud · warm woods', why:'Deep oud — unforgettable, even on the road.' },
+    Work: { name:'DE WOUD Witch’s Mix', notes:'Saffron · amber · jasmine', why:'Bold but polished — saffron confidence.' },
+    Active: { name:'DE WOUD Witch’s Mix', notes:'Saffron · amber · jasmine', why:'Bold and unforgettable.' },
+  },
+};
+function pickIndianPerfume(gender, occ, style){
+  if(gender==='Female' && style==='Bold'){
+    return INDIAN_PERFUMES.Bold[occ] || INDIAN_PERFUMES.Bold.Party;
+  }
+  const g = gender==='Female' ? 'F' : 'M';
+  return (INDIAN_PERFUMES[g] && INDIAN_PERFUMES[g][occ]) || INDIAN_PERFUMES[g].Casual;
+}
+
 function pickPerfume(gender, occ, style){
   if(gender==='Female' && style==='Bold'){
     return PERFUMES.Bold[occ] || PERFUMES.Bold.Party;
@@ -528,6 +569,8 @@ function showOutfit(o, relaxed){
   ];
   const perf = pickPerfume(sel.gender, o.occ, sel.style || o.s[0]);
   rows.push(['Perfume', 'spray', perf.name, perf.notes + ' — ' + perf.why]);
+  const iperf = pickIndianPerfume(sel.gender, o.occ, sel.style || o.s[0]);
+  rows.push(['Indian perfume', 'spray', iperf.name, iperf.notes + ' — ' + iperf.why]);
   $('resultItems').innerHTML = rows.map(([lbl, ic, val, note]) =>
     '<div class="item-row"><div class="ic-wrap">' + IC[ic] + '</div><div><span class="lbl">' + lbl + '</span><b>' + esc(val) + '</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div></div>'
   ).join('');
@@ -586,6 +629,7 @@ function saveLook(){
     outer: currentOutfit.outer, acc: currentOutfit.acc,
     colors: currentOutfit.colors, why: currentOutfit.why,
     perfume: pickPerfume(sel.gender, currentOutfit.occ, sel.style || currentOutfit.s[0]),
+    indian: pickIndianPerfume(sel.gender, currentOutfit.occ, sel.style || currentOutfit.s[0]),
     savedAt: Date.now()
   });
   saveState();
@@ -617,6 +661,7 @@ function renderSaved(){
     (s.outer ? '<li><b>Outer</b><span>' + esc(s.outer) + '</span></li>' : '') +
     '<li><b>Extras</b><span>' + esc(s.acc) + '</span></li>' +
     (s.perfume ? '<li><b>Perfume</b><span>' + esc(s.perfume.name) + '</span></li>' : '') +
+    (s.indian ? '<li><b>Indian perfume</b><span>' + esc(s.indian.name) + '</span></li>' : '') +
     '</ul>' +
     '<div class="mini-sw">' + s.colors.map(([n,h]) => '<i style="background:' + h + '" title="' + esc(n) + ' ' + h + '"></i>').join('') + '</div>' +
     '<div style="display:flex;justify-content:flex-end;margin-top:12px"><button class="btn btn-danger btn-sm" onclick="removeLook(' + i + ')">Remove</button></div>' +

@@ -92,6 +92,7 @@
   .pick-label .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex:0 0 auto}
   .pick-label .picked{font-weight:500;color:var(--accent);font-size:.85rem}
   .opt-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+  .select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
   @media(min-width:640px){ .opt-grid{grid-template-columns:repeat(4,1fr)} }
   .opt{
     display:flex;gap:10px;align-items:center;text-align:left;
@@ -212,11 +213,18 @@
     </div>
 
     <div class="picker-block">
-      <p class="pick-label"><span class="num">3</span> Weather <span class="picked" id="pickedWeather"></span></p>
-      <div class="opt-grid" id="weatherGrid"></div>
+      <p class="pick-label"><span class="num">3</span> Weather <span class="muted" style="font-weight:400">(optional)</span></p>
+      <select id="weatherSel" class="select" onchange="pickWeather(this.value)">
+        <option value="">Any weather</option>
+        <option value="Hot">Hot — 30°C and up</option>
+        <option value="Warm">Warm — 22–30°C</option>
+        <option value="Cool">Cool — 15–22°C</option>
+        <option value="Cold">Cold — below 15°C</option>
+        <option value="Rainy">Rainy — wet day</option>
+      </select>
     </div>
 
-    <div class="picker-block">
+    <div class="picker-block" style="display:none">
       <p class="pick-label"><span class="num">4</span> Style <span class="picked" id="pickedStyle"></span></p>
       <div class="opt-grid" id="styleGrid"></div>
     </div>
@@ -520,12 +528,11 @@ function renderPicker(){
     ).join('');
   };
   grid('occGrid', OCCASIONS, 'occ');
-  grid('weatherGrid', WEATHERS, 'weather');
   grid('styleGrid', STYLES.filter(s => !s.g || s.g===sel.gender[0]), 'style');
   $('pickedOcc').textContent = sel.occ ? '· ' + sel.occ : '';
-  $('pickedWeather').textContent = sel.weather ? '· ' + sel.weather : '';
   $('pickedStyle').textContent = sel.style ? '· ' + sel.style : '';
 }
+function pickWeather(v){ sel.weather = v || null; }
 function pick(key, id){
   sel[key] = (sel[key]===id) ? null : id;
   renderPicker();
@@ -547,10 +554,14 @@ function pickGender(g){
 function poolFor(occ, weather, style){
   let pool = OUTFITS.filter(o => o.occ===occ && (o.g==='U' || o.g===sel.gender[0]));
   let relaxed = [];
-  const byWeather = pool.filter(o => o.w.includes(weather));
-  if(byWeather.length){ pool = byWeather; } else { relaxed.push('weather'); }
-  const byStyle = pool.filter(o => o.s.includes(style));
-  if(byStyle.length){ pool = byStyle; } else { relaxed.push('style'); }
+  if(weather){
+    const byWeather = pool.filter(o => o.w.includes(weather));
+    if(byWeather.length){ pool = byWeather; } else { relaxed.push('weather'); }
+  }
+  if(style){
+    const byStyle = pool.filter(o => o.s.includes(style));
+    if(byStyle.length){ pool = byStyle; } else { relaxed.push('style'); }
+  }
   return { pool, relaxed };
 }
 function openLightbox(src, cap){ $('lightboxImg').src = src; $('lightboxImg').alt = cap; $('lightboxCap').textContent = cap; $('lightbox').classList.remove('hidden'); }
@@ -598,8 +609,6 @@ function showOutfit(o, relaxed){
 }
 function generate(){
   if(!sel.occ){ toast('Pick an occasion first'); document.getElementById('picker').scrollIntoView({behavior:'smooth'}); return; }
-  if(!sel.weather){ toast('Pick the weather'); return; }
-  if(!sel.style){ toast('Pick a style'); return; }
   const { pool, relaxed } = poolFor(sel.occ, sel.weather, sel.style);
   currentPool = pool;
   poolIdx = Math.floor(Math.random() * pool.length);
@@ -615,6 +624,7 @@ function surpriseMe(){
   const pool = OUTFITS.filter(o => o.g==='U' || o.g===sel.gender[0]);
   const o = pool[Math.floor(Math.random() * pool.length)];
   sel.occ = o.occ; sel.weather = o.w[0]; sel.style = o.s[0];
+  const ws = $('weatherSel'); if(ws) ws.value = sel.weather || '';
   renderPicker();
   currentPool = [o]; poolIdx = 0;
   showOutfit(o, []);

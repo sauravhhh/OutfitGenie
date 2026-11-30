@@ -594,9 +594,17 @@ function pickFigureColors(o){
   const bot = others.length ? rnd(others) : top;
   return { top, bot };
 }
+function isLight(hex){
+  const h = (hex || '').replace('#','');
+  if(h.length !== 6) return false;
+  const r = parseInt(h.slice(0,2), 16), g = parseInt(h.slice(2,4), 16), b = parseInt(h.slice(4,6), 16);
+  return (0.299*r + 0.587*g + 0.114*b) / 255 > 0.85;
+}
 function figureSVG(o, topC, botC, skin){
   const female = sel.gender === 'Female';
   const hair = '#241a12', shoe = '#2e2a26';
+  const edgeTop = isLight(topC) ? ' stroke="#c9c9c9" stroke-width="1.5"' : '';
+  const edgeBot = isLight(botC) ? ' stroke="#c9c9c9" stroke-width="1.5"' : '';
   const cx = 100;
   const sh = female ? 30 : 34;
   const wa = female ? 25 : 30;
@@ -604,16 +612,16 @@ function figureSVG(o, topC, botC, skin){
   const isSkirt = !isDress && /skirt/i.test(o.bottom);
   let bottom = '';
   if(isDress){
-    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+16) + ' 248 Q' + cx + ' 258 ' + (cx-wa-16) + ' 248 Z" fill="' + topC + '"/>' +
+    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+16) + ' 248 Q' + cx + ' 258 ' + (cx-wa-16) + ' 248 Z" fill="' + topC + '"' + edgeTop + '/>' +
       '<rect x="83" y="248" width="13" height="40" rx="6" fill="' + skin + '"/>' +
       '<rect x="104" y="248" width="13" height="40" rx="6" fill="' + skin + '"/>';
   } else if(isSkirt){
-    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+12) + ' 202 Q' + cx + ' 210 ' + (cx-wa-12) + ' 202 Z" fill="' + botC + '"/>' +
+    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+12) + ' 202 Q' + cx + ' 210 ' + (cx-wa-12) + ' 202 Z" fill="' + botC + '"' + edgeBot + '/>' +
       '<rect x="83" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>' +
       '<rect x="104" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>';
   } else {
-    bottom = '<rect x="73" y="150" width="24" height="138" rx="8" fill="' + botC + '"/>' +
-      '<rect x="103" y="150" width="24" height="138" rx="8" fill="' + botC + '"/>';
+    bottom = '<rect x="73" y="150" width="24" height="138" rx="8" fill="' + botC + '"' + edgeBot + '/>' +
+      '<rect x="103" y="150" width="24" height="138" rx="8" fill="' + botC + '"' + edgeBot + '/>';
   }
   const locks = female
     ? '<rect x="71" y="58" width="11" height="36" rx="5" fill="' + hair + '"/><rect x="118" y="58" width="11" height="36" rx="5" fill="' + hair + '"/>'
@@ -622,9 +630,9 @@ function figureSVG(o, topC, botC, skin){
     '<ellipse cx="' + cx + '" cy="44" rx="27" ry="29" fill="' + hair + '"/>' + locks +
     '<circle cx="' + cx + '" cy="48" r="21" fill="' + skin + '"/>' +
     '<rect x="93" y="66" width="14" height="14" rx="6" fill="' + skin + '"/>' +
-    '<path d="M' + (cx-sh) + ' 88 Q' + (cx-sh) + ' 78 ' + (cx-sh+8) + ' 76 L' + (cx+sh-8) + ' 76 Q' + (cx+sh) + ' 78 ' + (cx+sh) + ' 88 L' + (cx+wa) + ' 150 L' + (cx-wa) + ' 150 Z" fill="' + topC + '"/>' +
-    '<rect x="' + (cx-sh-15) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"/>' +
-    '<rect x="' + (cx+sh+2) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"/>' +
+    '<path d="M' + (cx-sh) + ' 88 Q' + (cx-sh) + ' 78 ' + (cx-sh+8) + ' 76 L' + (cx+sh-8) + ' 76 Q' + (cx+sh) + ' 78 ' + (cx+sh) + ' 88 L' + (cx+wa) + ' 150 L' + (cx-wa) + ' 150 Z" fill="' + topC + '"' + edgeTop + '/>' +
+    '<rect x="' + (cx-sh-15) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"' + edgeTop + '/>' +
+    '<rect x="' + (cx+sh+2) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"' + edgeTop + '/>' +
     '<circle cx="' + (cx-sh-8) + '" cy="148" r="8" fill="' + skin + '"/>' +
     '<circle cx="' + (cx+sh+9) + '" cy="148" r="8" fill="' + skin + '"/>' +
     bottom +

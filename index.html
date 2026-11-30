@@ -92,6 +92,11 @@
   .pick-label .num{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.75rem;flex:0 0 auto}
   .pick-label .picked{font-weight:500;color:var(--accent);font-size:.85rem}
   .opt-grid{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}
+  .tone-row{display:flex;gap:12px;flex-wrap:wrap}
+  .tone{width:36px;height:36px;border-radius:50%;border:2px solid var(--line);cursor:pointer;padding:0}
+  .tone.sel{border-color:var(--accent);box-shadow:0 0 0 2px #fff,0 0 0 4px var(--accent)}
+  .figure-wrap{display:flex;justify-content:center;padding:8px 0 2px}
+  .figure-wrap svg{max-width:100%;height:auto}
   .select{width:100%;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);font:inherit;font-size:1rem}
   @media(min-width:640px){ .opt-grid{grid-template-columns:repeat(4,1fr)} }
   .opt{
@@ -200,6 +205,11 @@
     </div>
 
     <div class="picker-block">
+      <p class="pick-label">Skin tone</p>
+      <div class="tone-row" id="toneRow"></div>
+    </div>
+
+    <div class="picker-block">
       <p class="pick-label"><span class="num">1</span> Who is this for?</p>
       <div class="gender-seg" id="genderSeg">
         <button type="button" data-gender="Male" class="sel" onclick="pickGender('Male')"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4L3 7l2 4 2-1v11h10V10l2 1 2-4-5-3a3 3 0 0 1-6 0z"/></svg>Male</button>
@@ -240,7 +250,7 @@
       <span class="chip" id="resultCtx"></span>
     </div>
     <div class="card">
-      <div class="dress-img hidden" id="dressImgWrap"><img id="dressImg" src="" alt="Dress"></div>
+      <div class="figure-wrap" id="figureWrap"></div>
       <div id="resultItems"></div>
       <h3 style="font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin:16px 0 4px">Colour palette</h3>
       <div class="swatches" id="resultSwatches"></div>
@@ -507,7 +517,16 @@ function loadState(){
 }
 function saveState(){ localStorage.setItem(KEY, JSON.stringify(state)); }
 let state = loadState();
-let sel = { gender:'Male', occ:null, weather:null, style:null };
+let sel = { gender:'Male', occ:null, weather:null, style:null, tone:'#b97e46' };
+const SKIN_TONES = [
+  { id:'Fair', hex:'#ffe3d3' },
+  { id:'Light', hex:'#f6c89f' },
+  { id:'Medium', hex:'#dfa06a' },
+  { id:'Indian', hex:'#b97e46' },
+  { id:'Deep', hex:'#8d5524' },
+  { id:'Dark', hex:'#5c3a21' },
+];
+let currentFig = null;
 let currentOutfit = null;
 let currentPool = [];
 let poolIdx = 0;
@@ -520,6 +539,57 @@ function toast(msg){
 function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 /* ================= picker ================= */
+function renderTones(){
+  $('toneRow').innerHTML = SKIN_TONES.map(t =>
+    '<button type="button" class="tone' + (sel.tone===t.hex ? ' sel' : '') + '" style="background:' + t.hex + '" title="' + t.id + '" onclick="pickTone(\'' + t.hex + '\')"></button>'
+  ).join('');
+}
+function pickTone(hex){
+  sel.tone = hex; renderTones();
+  if(currentOutfit && currentFig) $('figureWrap').innerHTML = figureSVG(currentOutfit, currentFig.top, currentFig.bot, sel.tone);
+}
+function pickFigureColors(o){
+  const hexes = (o.colors || []).map(c => c[1]);
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  if(!hexes.length) return { top:'#8C5A3C', bot:'#8C5A3C' };
+  const isDress = !o.bottom || o.bottom === '—';
+  if(isDress){ const c = rnd(hexes); return { top:c, bot:c }; }
+  const top = rnd(hexes);
+  const others = hexes.filter(h => h !== top);
+  const bot = others.length ? rnd(others) : top;
+  return { top, bot };
+}
+function figureSVG(o, topC, botC, skin){
+  const hair = '#241a12', shoe = '#2e2a26';
+  const isDress = !o.bottom || o.bottom === '—';
+  const isSkirt = !isDress && /skirt/i.test(o.bottom);
+  let bottom = '';
+  if(isDress){
+    bottom = '<path d="M70 152 L130 152 L144 246 Q100 256 56 246 Z" fill="' + topC + '"/>' +
+      '<rect x="82" y="246" width="13" height="42" rx="6" fill="' + skin + '"/>' +
+      '<rect x="105" y="246" width="13" height="42" rx="6" fill="' + skin + '"/>';
+  } else if(isSkirt){
+    bottom = '<path d="M70 152 L130 152 L137 202 Q100 210 63 202 Z" fill="' + botC + '"/>' +
+      '<rect x="82" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>' +
+      '<rect x="105" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>';
+  } else {
+    bottom = '<rect x="72" y="152" width="25" height="136" rx="8" fill="' + botC + '"/>' +
+      '<rect x="103" y="152" width="25" height="136" rx="8" fill="' + botC + '"/>';
+  }
+  return '<svg viewBox="0 0 200 320" width="180" height="288" role="img" aria-label="Outfit preview">' +
+    '<circle cx="100" cy="38" r="25" fill="' + hair + '"/>' +
+    '<circle cx="100" cy="47" r="22" fill="' + skin + '"/>' +
+    '<rect x="92" y="66" width="16" height="16" rx="6" fill="' + skin + '"/>' +
+    '<rect x="70" y="80" width="60" height="74" rx="14" fill="' + topC + '"/>' +
+    '<rect x="52" y="84" width="14" height="62" rx="7" fill="' + topC + '"/>' +
+    '<rect x="134" y="84" width="14" height="62" rx="7" fill="' + topC + '"/>' +
+    '<circle cx="59" cy="150" r="8" fill="' + skin + '"/>' +
+    '<circle cx="141" cy="150" r="8" fill="' + skin + '"/>' +
+    bottom +
+    '<rect x="79" y="288" width="19" height="12" rx="5" fill="' + shoe + '"/>' +
+    '<rect x="102" y="288" width="19" height="12" rx="5" fill="' + shoe + '"/>' +
+  '</svg>';
+}
 function renderPicker(){
   const grid = (el, list, key) => {
     $(el).innerHTML = list.map(o =>
@@ -527,6 +597,7 @@ function renderPicker(){
       '<span class="ic-wrap">' + IC[o.icon] + '</span><span><b>' + o.id + '</b><span>' + o.sub + '</span></span><span class="tick">' + (sel[key]===o.id ? '✓' : '') + '</span></button>'
     ).join('');
   };
+  renderTones();
   grid('occGrid', OCCASIONS, 'occ');
   grid('styleGrid', STYLES.filter(s => !s.g || s.g===sel.gender[0]), 'style');
   $('pickedOcc').textContent = sel.occ ? '· ' + sel.occ : '';
@@ -570,9 +641,8 @@ function showOutfit(o, relaxed){
   currentOutfit = o;
   $('resultSec').classList.remove('hidden');
   $('resultCtx').textContent = sel.gender + ' · ' + o.occ + ' · ' + (sel.weather || o.w[0]) + ' · ' + (sel.style || o.s[0]);
-  const dw = $('dressImgWrap');
-  if(o.img){ $('dressImg').src = o.img; $('dressImg').alt = o.top; dw.classList.remove('hidden'); }
-  else { dw.classList.add('hidden'); }
+  currentFig = pickFigureColors(o);
+  $('figureWrap').innerHTML = figureSVG(o, currentFig.top, currentFig.bot, sel.tone);
   const rows = [
     ['Top', 'shirt', o.top, ''],
     ['Bottom', 'pants', o.bottom || '—', o.bottom ? '' : 'This is a one-piece look — no separate bottom needed.'],
@@ -587,11 +657,6 @@ function showOutfit(o, relaxed){
   $('resultItems').innerHTML = rows.map(([lbl, ic, val, note]) =>
     '<div class="item-row"><div class="ic-wrap">' + IC[ic] + '</div><div><span class="lbl">' + lbl + '</span><b>' + esc(val) + '</b>' + (note ? '<span>' + esc(note) + '</span>' : '') + '</div></div>'
   ).join('');
-  if(o.img){
-    $('dressImg').onclick = () => openLightbox(o.img, o.top);
-    const topB = document.querySelector('#resultItems .item-row b');
-    if(topB){ topB.classList.add('namelink'); topB.title = 'Tap to view large'; topB.onclick = () => openLightbox(o.img, o.top); }
-  }
   $('resultSwatches').innerHTML = o.colors.map(([n,h]) =>
     '<div class="swatch"><i style="background:' + h + '"></i>' + esc(n) + '<code>' + h + '</code></div>'
   ).join('');

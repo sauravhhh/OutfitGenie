@@ -261,6 +261,7 @@
     <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:16px">
       <button class="btn btn-primary" style="flex:1" onclick="generateAnother()">Generate another</button>
       <button class="btn btn-soft" style="flex:1" id="saveBtn" onclick="saveLook()">Save this look</button>
+      <button class="btn btn-soft" style="flex:1" onclick="copyPrompt()">Copy image prompt</button>
     </div>
   </div>
 
@@ -548,6 +549,40 @@ function pickTone(hex){
   sel.tone = hex; renderTones();
   if(currentOutfit && currentFig) $('figureWrap').innerHTML = figureSVG(currentOutfit, currentFig.top, currentFig.bot, sel.tone);
 }
+function colorName(o, hex){
+  const c = (o.colors || []).find(c => c[1] === hex);
+  return c ? c[0] : hex;
+}
+function buildPrompt(o){
+  const who = sel.gender === 'Female' ? 'woman' : 'man';
+  const tone = (SKIN_TONES.find(t => t.hex === sel.tone) || { id:'medium-brown' }).id.toLowerCase();
+  const hair = sel.gender === 'Female' ? 'long dark hair' : 'short hair';
+  const topC = currentFig ? colorName(o, currentFig.top) : '';
+  const botC = currentFig ? colorName(o, currentFig.bot) : '';
+  const topTxt = (topC ? topC.toLowerCase() + ' ' : '') + o.top;
+  let wear = 'Wearing a ' + topTxt;
+  if(o.bottom && o.bottom !== '—') wear += ', ' + (botC ? botC.toLowerCase() + ' ' : '') + o.bottom;
+  if(o.outer) wear += ', ' + o.outer;
+  wear += ', and ' + o.shoes;
+  if(o.acc) wear += ', with ' + o.acc;
+  wear += '.';
+  return 'Full-body fashion photograph of a ' + who + ', ' + tone + ' skin, ' + hair + ', standing front-facing against a plain studio background, soft even lighting, sharp focus. ' + wear + ' Occasion: ' + o.occ + '. Natural pose, true-to-life colours, editorial lookbook style.';
+}
+function fallbackCopy(txt){
+  const ta = document.createElement('textarea');
+  ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+  document.body.appendChild(ta); ta.select();
+  try { document.execCommand('copy'); } catch(e){}
+  document.body.removeChild(ta);
+}
+function copyPrompt(){
+  if(!currentOutfit) return;
+  const txt = buildPrompt(currentOutfit);
+  const done = () => toast('Prompt copied — paste it into your image tool');
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done).catch(() => { fallbackCopy(txt); done(); });
+  } else { fallbackCopy(txt); done(); }
+}
 function pickFigureColors(o){
   const hexes = (o.colors || []).map(c => c[1]);
   const rnd = a => a[Math.floor(Math.random() * a.length)];
@@ -560,31 +595,38 @@ function pickFigureColors(o){
   return { top, bot };
 }
 function figureSVG(o, topC, botC, skin){
+  const female = sel.gender === 'Female';
   const hair = '#241a12', shoe = '#2e2a26';
+  const cx = 100;
+  const sh = female ? 30 : 34;
+  const wa = female ? 25 : 30;
   const isDress = !o.bottom || o.bottom === '—';
   const isSkirt = !isDress && /skirt/i.test(o.bottom);
   let bottom = '';
   if(isDress){
-    bottom = '<path d="M70 152 L130 152 L144 246 Q100 256 56 246 Z" fill="' + topC + '"/>' +
-      '<rect x="82" y="246" width="13" height="42" rx="6" fill="' + skin + '"/>' +
-      '<rect x="105" y="246" width="13" height="42" rx="6" fill="' + skin + '"/>';
+    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+16) + ' 248 Q' + cx + ' 258 ' + (cx-wa-16) + ' 248 Z" fill="' + topC + '"/>' +
+      '<rect x="83" y="248" width="13" height="40" rx="6" fill="' + skin + '"/>' +
+      '<rect x="104" y="248" width="13" height="40" rx="6" fill="' + skin + '"/>';
   } else if(isSkirt){
-    bottom = '<path d="M70 152 L130 152 L137 202 Q100 210 63 202 Z" fill="' + botC + '"/>' +
-      '<rect x="82" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>' +
-      '<rect x="105" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>';
+    bottom = '<path d="M' + (cx-wa) + ' 150 L' + (cx+wa) + ' 150 L' + (cx+wa+12) + ' 202 Q' + cx + ' 210 ' + (cx-wa-12) + ' 202 Z" fill="' + botC + '"/>' +
+      '<rect x="83" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>' +
+      '<rect x="104" y="202" width="13" height="86" rx="6" fill="' + skin + '"/>';
   } else {
-    bottom = '<rect x="72" y="152" width="25" height="136" rx="8" fill="' + botC + '"/>' +
-      '<rect x="103" y="152" width="25" height="136" rx="8" fill="' + botC + '"/>';
+    bottom = '<rect x="73" y="150" width="24" height="138" rx="8" fill="' + botC + '"/>' +
+      '<rect x="103" y="150" width="24" height="138" rx="8" fill="' + botC + '"/>';
   }
+  const locks = female
+    ? '<rect x="71" y="58" width="11" height="36" rx="5" fill="' + hair + '"/><rect x="118" y="58" width="11" height="36" rx="5" fill="' + hair + '"/>'
+    : '';
   return '<svg viewBox="0 0 200 320" width="180" height="288" role="img" aria-label="Outfit preview">' +
-    '<circle cx="100" cy="38" r="25" fill="' + hair + '"/>' +
-    '<circle cx="100" cy="47" r="22" fill="' + skin + '"/>' +
-    '<rect x="92" y="66" width="16" height="16" rx="6" fill="' + skin + '"/>' +
-    '<rect x="70" y="80" width="60" height="74" rx="14" fill="' + topC + '"/>' +
-    '<rect x="52" y="84" width="14" height="62" rx="7" fill="' + topC + '"/>' +
-    '<rect x="134" y="84" width="14" height="62" rx="7" fill="' + topC + '"/>' +
-    '<circle cx="59" cy="150" r="8" fill="' + skin + '"/>' +
-    '<circle cx="141" cy="150" r="8" fill="' + skin + '"/>' +
+    '<ellipse cx="' + cx + '" cy="44" rx="27" ry="29" fill="' + hair + '"/>' + locks +
+    '<circle cx="' + cx + '" cy="48" r="21" fill="' + skin + '"/>' +
+    '<rect x="93" y="66" width="14" height="14" rx="6" fill="' + skin + '"/>' +
+    '<path d="M' + (cx-sh) + ' 88 Q' + (cx-sh) + ' 78 ' + (cx-sh+8) + ' 76 L' + (cx+sh-8) + ' 76 Q' + (cx+sh) + ' 78 ' + (cx+sh) + ' 88 L' + (cx+wa) + ' 150 L' + (cx-wa) + ' 150 Z" fill="' + topC + '"/>' +
+    '<rect x="' + (cx-sh-15) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"/>' +
+    '<rect x="' + (cx+sh+2) + '" y="84" width="13" height="60" rx="6" fill="' + topC + '"/>' +
+    '<circle cx="' + (cx-sh-8) + '" cy="148" r="8" fill="' + skin + '"/>' +
+    '<circle cx="' + (cx+sh+9) + '" cy="148" r="8" fill="' + skin + '"/>' +
     bottom +
     '<rect x="79" y="288" width="19" height="12" rx="5" fill="' + shoe + '"/>' +
     '<rect x="102" y="288" width="19" height="12" rx="5" fill="' + shoe + '"/>' +
